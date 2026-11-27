@@ -1214,4 +1214,8 @@ window.addEventListener('online',()=>sync());
 try{session=JSON.parse(localStorage.getItem(K)||'null')}catch{}
 if(session)connect();
 })();
+</script><script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Instalação PWA:',err)));
+}
 </script>
