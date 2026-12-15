@@ -2366,3 +2366,35 @@ function reportDetail643(k){
  scrollTo(0,0);
 }
 </script>
+
+<script>
+/* Gestor Pro IA 2027 V1.00: read-only local assistant; original auth and sync retained. */
+(function(){
+ const previous=analysisPage;
+ analysisPage=function(){
+   previous.apply(this,arguments);
+   const host=document.getElementById('app'); if(!host)return;
+   const card=document.createElement('section');card.className='card';
+   card.innerHTML=`<h2>Gestor IA 2027 <small>V1.00</small></h2><p class="muted">Consultas por comandos locais. Nenhum registro será alterado. IA online ainda não conectada.</p><div class="line"><input id="gpia-query" placeholder="Ex.: Quanto tenho a receber?" aria-label="Comando"><button type="button" id="gpia-mic" aria-label="Ditar comando">🎙</button><button type="button" class="primary" id="gpia-run">Consultar</button></div><div class="actions"><button type="button" data-gpia="Saldo em caixa">Caixa</button><button type="button" data-gpia="Contas a receber">A receber</button><button type="button" data-gpia="Contas a pagar">A pagar</button></div><p id="gpia-result" role="status" style="white-space:pre-wrap"></p>`;
+   host.prepend(card);
+   const input=card.querySelector('#gpia-query'),out=card.querySelector('#gpia-result');
+   const run=()=>{
+     out.textContent='';
+     if(!window.financeAccess620?.('fin')){out.textContent='Consulta financeira indisponível para esta conta.';return;}
+     const q=input.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+     if(!q){out.textContent='Digite ou dite uma consulta.';return;}
+     const hidden=document.body.classList.contains('gp-privacy613');
+     const fmt=(v,k)=>hidden||privacy[k]||(k==='balance'&&(privacy.income||privacy.expense))?'R$ ••••••':money(v);
+     const f=financial();
+     if(/receber/.test(q))out.textContent='A receber: '+fmt(f.receivable,'receivable');
+     else if(/pagar/.test(q))out.textContent='A pagar: '+fmt(f.payable,'payable');
+     else if(/saldo|caixa/.test(q))out.textContent='Saldo em caixa: '+fmt(f.balance,'balance');
+     else out.textContent='Comandos disponíveis: saldo em caixa, contas a receber e contas a pagar. Outras funções serão adicionadas após os testes.';
+   };
+   card.querySelector('#gpia-run').onclick=run;
+   input.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();run();}});
+   card.querySelectorAll('[data-gpia]').forEach(b=>b.onclick=()=>{input.value=b.dataset.gpia;run();});
+   attachHoldMic(card.querySelector('#gpia-mic'),input);
+ };
+})();
+</script>
