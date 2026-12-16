@@ -1252,6 +1252,16 @@ async function getRows(){return await api('/rest/v1/gestor_registros?select=equi
 function take(){let m={};for(let k of kinds)for(let r of db[k]||[])m[k+'|'+r.id]=JSON.stringify(r);return m}
 function can(k,action){return permissions.liberar_tudo===true||permissions[k]===true||permissions[k+'_'+action]===true}
 window.auditAccess616=action=>!!(session&&team&&auth.style.display==='none'&&(isAdmin||(can('os','ler')&&can('fin','ler')&&(action!=='criar'||can('fin','criar')))));
+// V1.01: call the isolated classifier with the current user's real session.
+window.gpiaOnline101=async function(question){
+ if(!session?.user?.id||!team||auth.style.display!=='none'||initializing)throw Error('Entre no Gestor Pro primeiro.');
+ const uid=session.user.id, currentTeam=team;
+ if(session.expires_at&&Date.now()/1000>session.expires_at-120)await refresh();
+ if(session?.user?.id!==uid||team!==currentTeam||auth.style.display!=='none')throw Error('Sessão alterada. Faça uma nova consulta.');
+ const result=await api('/functions/v1/gestor-ia',{method:'POST',signal:AbortSignal.timeout(40000),body:JSON.stringify({question,team:currentTeam})});
+ if(session?.user?.id!==uid||team!==currentTeam||auth.style.display!=='none')throw Error('Sessão alterada. Faça uma nova consulta.');
+ return result;
+};
 window.financeAccess620=k=>!!(session&&team&&auth.style.display==='none'&&['fin','os'].includes(k)&&(isAdmin||can(k,'ler')));
 window.deleteAccess628=()=>!!(session&&team&&auth.style.display==='none'&&!halted&&!initializing&&!running&&(isAdmin||(can('os','ler')&&can('os','excluir')&&can('fin','ler')&&can('fin','excluir'))));
 window.reverseAccess627=merge=>!!(session&&team&&auth.style.display==='none'&&!halted&&!initializing&&(isAdmin||(can('os','ler')&&can('os','editar')&&can('fin','ler')&&can('fin','editar')&&(!merge||can('fin','excluir')))));
@@ -2368,32 +2378,66 @@ function reportDetail643(k){
 </script>
 
 <script>
-/* Gestor Pro IA 2027 V1.00: read-only local assistant; original auth and sync retained. */
+/* Gestor Pro IA 2027 V1.01 — online intent detection, original local calculations. */
 (function(){
  const previous=analysisPage;
+ const localActions=['saldo','receber','pagar','recebimentos_mes','despesas_mes','resultado_mes','faturamento_mes','vencimentos_7d'];
+ function gpiaAnswer(intent){
+   if(!localActions.includes(intent))return 'Esta consulta ainda não está disponível. Pergunte sobre caixa, contas em aberto, recebimentos, despesas, resultado de caixa ou faturamento do mês, ou contas a pagar nos próximos 7 dias.';
+   const needed=intent==='faturamento_mes'?['os']:intent==='receber'?['os','fin']:['fin'];
+   if(!needed.every(k=>window.financeAccess620?.(k)))return 'Consulta indisponível para esta conta.';
+   const hidden=document.body.classList.contains('gp-privacy613');
+   const fmt=(v,k)=>hidden||privacy[k]||(k==='balance'&&(privacy.income||privacy.expense))?'R$ ••••••':money(v);
+   const f=financial(),dt=today(),start=dt.slice(0,7)+'-01',label=brDate(start)+' a '+brDate(dt);
+   if(intent==='saldo')return 'Saldo em caixa: '+fmt(f.balance,'balance');
+   if(intent==='receber')return 'Contas a receber em aberto: '+fmt(f.receivable,'receivable');
+   if(intent==='pagar')return 'Contas a pagar em aberto: '+fmt(f.payable,'payable');
+   if(intent==='vencimentos_7d'){
+     const rows=db.fin.filter(x=>x.tipo==='pagar'&&!x.pago&&x.data&&days(x.data)>=0&&days(x.data)<=7);
+     return 'Contas a pagar de hoje aos próximos 7 dias: '+fmt(sumFin(rows),'payable')+' · '+rows.length+' lançamento(s). Não inclui contas vencidas anteriormente.';
+   }
+   const d=reportData(start,dt);
+   if(intent==='recebimentos_mes')return 'Receitas efetivamente recebidas: '+fmt(d.income,'income')+'\n'+label;
+   if(intent==='despesas_mes')return 'Despesas efetivamente pagas: '+fmt(d.expense,'expense')+'\n'+label;
+   if(intent==='resultado_mes')return 'Resultado de caixa: '+fmt(d.balance,'balance')+'\n'+label+'\nRecebimentos menos pagamentos; não é lucro contábil.';
+   if(intent==='faturamento_mes')return 'Faturamento dos serviços concluídos: '+fmt(d.billed,'income')+'\n'+label+'\nNão corresponde necessariamente a valores recebidos.';
+ }
  analysisPage=function(){
    previous.apply(this,arguments);
-   const host=document.getElementById('app'); if(!host)return;
-   const card=document.createElement('section');card.className='card';
-   card.innerHTML=`<h2>Gestor IA 2027 <small>V1.00</small></h2><p class="muted">Consultas por comandos locais. Nenhum registro será alterado. IA online ainda não conectada.</p><div class="line"><input id="gpia-query" placeholder="Ex.: Quanto tenho a receber?" aria-label="Comando"><button type="button" id="gpia-mic" aria-label="Ditar comando">🎙</button><button type="button" class="primary" id="gpia-run">Consultar</button></div><div class="actions"><button type="button" data-gpia="Saldo em caixa">Caixa</button><button type="button" data-gpia="Contas a receber">A receber</button><button type="button" data-gpia="Contas a pagar">A pagar</button></div><p id="gpia-result" role="status" style="white-space:pre-wrap"></p>`;
+   const host=document.getElementById('app');if(!host)return;
+   const card=document.createElement('section');card.className='card';card.id='gpia-panel101';
+   card.innerHTML=`<div class="line"><h2 style="margin:0">✦ Gestor IA 2027</h2><small>V1.01</small></div>
+   <p class="muted">Pergunte por texto ou voz. Somente sua pergunta é enviada à OpenAI; os registros e cálculos permanecem no Gestor Pro. Não informe senhas, documentos ou dados pessoais.</p>
+   <div class="line"><input id="gpia-query" maxlength="500" style="flex:1;min-width:0" placeholder="Ex.: Quanto entrou neste mês?" aria-label="Pergunta para a IA"><button type="button" id="gpia-mic" aria-label="Ditar pergunta">🎙</button></div>
+   <button type="button" class="primary" id="gpia-run" style="width:100%;margin-top:8px">Perguntar à IA</button>
+   <details style="margin-top:12px"><summary>Exemplos de perguntas</summary><div class="actions"><button type="button" data-gpia-example="Qual é meu resultado de caixa deste mês?">Resultado do mês</button><button type="button" data-gpia-example="Quanto faturei em serviços concluídos neste mês?">Faturamento</button><button type="button" data-gpia-example="Quanto vence a pagar nos próximos 7 dias?">Próximos 7 dias</button></div></details>
+   <div style="margin:12px 0 6px"><small>Consultas locais rápidas (sem consumir API)</small></div>
+   <div class="actions"><button type="button" data-gpia="saldo">Caixa</button><button type="button" data-gpia="receber">A receber</button><button type="button" data-gpia="pagar">A pagar</button></div>
+   <div class="card" style="margin:12px 0 0" id="gpia-response" hidden><small id="gpia-mode"></small><p id="gpia-result" role="status" style="white-space:pre-wrap;overflow-wrap:anywhere"></p><small class="muted">Consultas de leitura sobre os dados carregados neste aparelho. Nenhum registro é alterado.</small></div>`;
    host.prepend(card);
-   const input=card.querySelector('#gpia-query'),out=card.querySelector('#gpia-result');
-   const run=()=>{
-     out.textContent='';
-     if(!window.financeAccess620?.('fin')){out.textContent='Consulta financeira indisponível para esta conta.';return;}
-     const q=input.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-     if(!q){out.textContent='Digite ou dite uma consulta.';return;}
-     const hidden=document.body.classList.contains('gp-privacy613');
-     const fmt=(v,k)=>hidden||privacy[k]||(k==='balance'&&(privacy.income||privacy.expense))?'R$ ••••••':money(v);
-     const f=financial();
-     if(/receber/.test(q))out.textContent='A receber: '+fmt(f.receivable,'receivable');
-     else if(/pagar/.test(q))out.textContent='A pagar: '+fmt(f.payable,'payable');
-     else if(/saldo|caixa/.test(q))out.textContent='Saldo em caixa: '+fmt(f.balance,'balance');
-     else out.textContent='Comandos disponíveis: saldo em caixa, contas a receber e contas a pagar. Outras funções serão adicionadas após os testes.';
+   const input=card.querySelector('#gpia-query'),out=card.querySelector('#gpia-result'),mode=card.querySelector('#gpia-mode'),runBtn=card.querySelector('#gpia-run'),panel=card.querySelector('#gpia-response');
+   let busy=false;
+   function show(label,text){panel.hidden=false;mode.textContent=label;out.textContent=text;}
+   const run=async()=>{
+     if(busy)return;
+     const question=input.value.trim();
+     if(!question){show('Gestor IA','Digite ou dite uma pergunta.');return;}
+     if(question.length>500){show('Gestor IA','Reduza a pergunta para até 500 caracteres.');return;}
+     if(!window.financeAccess620?.('fin')&&!window.financeAccess620?.('os')){show('Gestor IA','Consulta indisponível para esta conta.');return;}
+     if(!navigator.onLine){show('Sem conexão','Use as consultas locais rápidas abaixo.');return;}
+     busy=true;runBtn.disabled=true;runBtn.textContent='Consultando…';show('IA online','Interpretando a pergunta…');
+     try{
+       const data=await window.gpiaOnline101(question);
+       if(!card.isConnected)return;
+       if(data?.mode!=='online'||(!localActions.includes(data.intent)&&data.intent!=='unsupported'))throw Error('Resposta da IA inválida.');
+       show('IA online · cálculo do Gestor Pro',gpiaAnswer(data.intent));
+     }catch(err){if(card.isConnected)show('IA online indisponível',String(err?.message||'Não foi possível consultar a IA.')+'\nAs consultas locais continuam disponíveis.');}
+     finally{busy=false;runBtn.disabled=false;runBtn.textContent='Perguntar à IA';}
    };
-   card.querySelector('#gpia-run').onclick=run;
+   runBtn.onclick=run;
    input.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();run();}});
-   card.querySelectorAll('[data-gpia]').forEach(b=>b.onclick=()=>{input.value=b.dataset.gpia;run();});
+   card.querySelectorAll('[data-gpia-example]').forEach(b=>b.onclick=()=>{input.value=b.dataset.gpiaExample;input.focus();});
+   card.querySelectorAll('[data-gpia]').forEach(b=>b.onclick=()=>{if(!busy)show('Consulta local · sem IA online',gpiaAnswer(b.dataset.gpia));});
    attachHoldMic(card.querySelector('#gpia-mic'),input);
  };
 })();
