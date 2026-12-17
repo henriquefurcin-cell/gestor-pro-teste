@@ -1,4 +1,4 @@
-const CACHE = 'gestor-pro-shell-v133-1';
+const CACHE = 'gestor-pro-shell-v134-1';
 const ASSETS = ['./icon-192.png','./icon-512.png','./manifest.webmanifest'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('gestor-pro-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -17,10 +17,23 @@ function gpDate(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao
 self.addEventListener('message',event=>{
   if(event.data?.type==='GP615_PING')event.ports[0]?.postMessage('gp615-push');
   if(event.data?.type==='GP133_PING')event.ports[0]?.postMessage('gp133-reminders');
+  if(event.data?.type==='GP134_PING')event.ports[0]?.postMessage('gp134-priorities');
 });
+function priorityValid(p){return p&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(p.device||'')&&/^\d{4}-\d{2}-\d{2}$/.test(p.day||'')}
 function reminderValid(p){return p&&p.type==='GP133_REMINDER'&&/^[0-9a-f-]{36}$/i.test(p.device||'')&&/^[A-Za-z0-9_-]{1,120}$/.test(p.id||'')&&Number.isSafeInteger(p.due)}
 self.addEventListener('push',event=>{
   let p=null;try{p=event.data?.json()}catch{}
+  if(p?.type==='GP134_PRIORITIES'){
+    const valid=priorityValid(p);
+    event.waitUntil(self.registration.showNotification('Gestor Pro · Minha oficina hoje',{
+      body:'Você tem prioridades para conferir. Abra o aplicativo.',
+      tag:valid?'gp134-'+p.device+'-'+p.day:'gp134-priorities',
+      icon:new URL('./icon-192.png',self.registration.scope).href,
+      silent:false,renotify:false,
+      data:valid?{kind:'priorities',device:p.device,day:p.day}:{kind:'priorities'},
+      actions:valid?[{action:'open',title:'Ver prioridades'}]:[]
+    }));return;
+  }
   if(p?.type==='GP133_REMINDER'){
     const valid=reminderValid(p),icon=new URL('./icon-192.png',self.registration.scope).href;
     const body=valid&&typeof p.message==='string'&&p.message.trim()?p.message.slice(0,180):'Você tem um lembrete. Abra a agenda para conferir.';
@@ -38,6 +51,17 @@ self.addEventListener('push',event=>{
 self.addEventListener('notificationclick',event=>{
   event.notification.close();
   const data=event.notification.data||{};
+  if(data.kind==='priorities'){
+    const valid=priorityValid(data);
+    const q=valid?new URLSearchParams({'gp-prioridades':data.device,day:data.day}):null;
+    const target=new URL('./'+(q?'#'+q.toString():''),self.registration.scope);
+    event.waitUntil((async()=>{
+      const list=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+      const client=list.find(c=>c.url.startsWith(self.registration.scope));
+      if(client){try{await client.focus();if(valid)client.postMessage({type:'GP134_OPEN_PRIORITIES',device:data.device,day:data.day});return;}catch{}}
+      await self.clients.openWindow(target.href);
+    })());return;
+  }
   if(data.kind==='reminder'){
     const action=event.action==='snooze'?'snooze':'open';
     const valid=reminderValid({...data,type:'GP133_REMINDER'});
