@@ -1,4 +1,4 @@
-const CACHE = 'gestor-pro-shell-v149-1';
+const CACHE = 'gestor-pro-shell-v150-1';
 const ASSETS = ['./icon-192.png','./icon-512.png','./manifest.webmanifest','./ia-voz-192.png'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('gestor-pro-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -6,7 +6,7 @@ self.addEventListener('fetch',event=>{
   const request=event.request;
   if(request.method!=='GET'||new URL(request.url).origin!==self.location.origin)return;
   if(request.mode==='navigate'){
-    event.respondWith(fetch(request).catch(()=>caches.match('./index.html')));
+    event.respondWith(fetch(request,{cache:'no-store'}).catch(()=>caches.match('./index.html')));
     return;
   }
   if(ASSETS.some(p=>new URL(p,self.registration.scope).href===request.url)){
