@@ -1,0 +1,37 @@
+GESTOR PRO IA 2027 — V1.71 · NFS-e avulsa (piloto real)
+Base: V1.70. Mantém o mesmo endereço, PWA, Supabase, cadastro, OS e financeiro.
+Substitua os seis arquivos da versão anterior pelo conteúdo deste ZIP no mesmo
+repositório do Gestor Pro. Não limpe dados do navegador nem altere o Supabase.
+O ZIP do conector 0.8 é separado, exclusivamente para Termux no celular do administrador.
+
+Central Fiscal > Emitir NFS-e avulsa:
+1. Escolha ou digite cliente PJ/CNPJ, competência de dezembro/2026,
+   pedido opcional, descrição e valor final combinado. Sem OS e sem desconto.
+2. Digite o código nacional, código municipal/NBS se exigidos, IM se informada
+   e percentual aproximado de tributos do Simples Nacional, conforme orientação
+   fiscal. Não copia dados fiscais da nota anterior nem calcula tributos.
+3. Confirme enquadramento e que o serviço não foi faturado em outro sistema.
+   Este piloto é exclusivo Ponto Solda, Bariri, ME/EPP, tributos federal e ISS
+   pelo Simples Nacional, operação tributável sem retenções, deduções ou regime
+   especial, sem grupos IBS/CBS somente se aplicável. Não suporta 2027.
+4. Abra o conector 0.8 no Termux. Gere código de conexão; no app, cole e toque
+   Conectar emissor local. Depois, Enviar ao emissor local. Isso não emite.
+5. No conector: Carregar NFS-e avulsa > conferir dados > informar A1 e senha
+   > Preparar DPS real. Isso ainda NÃO emite. Se o conector foi iniciado com
+   --emitir-piloto, aparece revisão final e autorização expressa.
+6. Só com os dados corretos e serviço não faturado, confirme a transmissão
+   real conscientemente. Em caso de dúvida/rejeição/timeout, NÃO reenvie.
+   Consulte a tentativa existente no mesmo conector.
+7. Volte ao Gestor Pro > Buscar resultado da emissão; se autorizada, salve
+   o XML no arquivo já existente ou baixe. Obtenha DANFSe pelo portal oficial.
+   Nenhum lançamento automático de receita, cobrança ou OS. Não há cancelamento.
+   O rascunho e XML são privados deste aparelho, não sincronizados. Não apague
+   dados, histórico Termux ou use outro dispositivo para repetir a tentativa.
+   O piloto permite apenas uma tentativa real; qualquer resposta não conclusiva
+   bloqueia outra. Se houver erro, guarde o código e faça revisão antes de prosseguir.
+
+Testes de desenvolvimento: DOM/RPC simulados, regressões de núcleo/financeiro,
+PWA, assinatura e XSD 1.02 com A1 sintético, CORS e loopback, POST com transporte
+simulado, resposta autorizada/reconciliação, bloqueio de duplicidade e timeout.
+Produção não foi testada em rede; não há garantia de autorização. Não foi emitida
+nenhuma nota real na criação desta versão. O conector vem bloqueado por padrão.
