@@ -1,12 +1,24 @@
-const CACHE = 'gestor-pro-shell-v167-1';
+const CACHE = 'gestor-pro-shell-v168-1';
 const ASSETS = ['./icon-192.png','./icon-512.png','./manifest.webmanifest','./ia-voz-192.png'];
-self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
+// Only static public app assets are cached. Never cache API, private records or recovery URLs.
+const SHELL = new URL('./index.html',self.registration.scope).href;
+self.addEventListener('install',event=>{event.waitUntil((async()=>{
+ const c=await caches.open(CACHE);
+ const shell=await fetch(SHELL,{cache:'reload',credentials:'omit'});
+ if(!shell.ok||!/^text\/html\b/i.test(shell.headers.get('content-type')||''))throw Error('Shell indisponível');
+ await c.put(SHELL,shell);
+ await Promise.allSettled(ASSETS.map(async p=>{const url=new URL(p,self.registration.scope).href;const r=await fetch(url,{cache:'reload',credentials:'omit'});if(r.ok)await c.put(url,r);}));
+ await self.skipWaiting();
+})())});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('gestor-pro-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',event=>{
   const request=event.request;
   if(request.method!=='GET'||new URL(request.url).origin!==self.location.origin)return;
   if(request.mode==='navigate'){
-    event.respondWith(fetch(request,{cache:'no-store'}).catch(()=>caches.match('./index.html')));
+    const u=new URL(request.url),root=new URL('./',self.registration.scope);
+    if(!u.search&&(u.href===root.href||u.href===SHELL)){
+      event.respondWith(fetch(request,{cache:'no-store'}).catch(async()=>{const c=await caches.open(CACHE);return await c.match(SHELL)||Response.error();}));
+    }
     return;
   }
   if(ASSETS.some(p=>new URL(p,self.registration.scope).href===request.url)){
