@@ -1,0 +1,38 @@
+GESTOR PRO IA 2027 — V1.70
+Base: V1.69.1, mantendo layout responsivo, dados, logo, financeiro e banco existentes.
+
+Instale o ZIP Gestor-Pro-IA-2027-V1.70 no mesmo repositório do app (mesmo endereço
+e mesma configuração). Substitua os seis arquivos da versão anterior pelo
+conteúdo do ZIP; não apague dados do navegador, não crie outro projeto Supabase.
+O cache do PWA mudou. Feche e reabra o aplicativo e confira V1.70 no cabeçalho.
+Conector local: laboratório Node 0.7 em ZIP separado.
+
+Para a OS de teste real:
+Central Fiscal > Integração fiscal > Pedido e desconto da OS.
+Selecione a OS concluída correta. O valor bruto é copiado da OS. Informe o
+pedido, desconto percentual ou em reais, competência, descrição, origem do
+material, local de execução, CNPJ do cliente e pagamento. A ficha calcula
+somente desconto comercial e valor negociado; não calcula imposto.
+
+Selecione a nota real anterior arquivada ou seu XML, apenas como referência.
+O código fiscal, NBS, regime, tributos, valor e data da nota anterior não
+são reutilizados automaticamente. É possível copiar o CNPJ do mesmo cliente
+somente após correspondência exata do nome e CNPJ válido.
+Salve a ficha e copie a conferência para o contador, se desejar.
+
+O campo "valor original da OS" é preservado. O pedido, desconto e valor
+negociado ficam somente na ficha comercial privada deste navegador/aparelho,
+protegida pelo acesso administrativo do aplicativo; não são sincronizados
+com Supabase nesta versão. Não limpe dados do Chrome/aplicativo.
+"abrir rascunho fiscal administrativo" prepara os campos já suportados pelo
+banco, com valor original da OS, tipo a confirmar e sem aplicação de códigos.
+A ficha local guarda o valor efetivamente negociado e sinaliza divergências.
+A preparação técnica anterior de manutenção NÃO suporta esta ficha nova.
+A operação, documento, NBS, tratamento de materiais, retenções, regime e
+competência devem ser confirmados pelo contador.
+Não há emissão oficial, cancelamento, motor tributário 2027 ou transmissão
+de OS real. Não há SQL novo a executar.
+
+Testes de software: DOM e RPC simulados, cálculos em centavos, persistência
+local, alteração da OS, duplicidade e ausência de gravação operacional.
+As telas precisam ser conferidas no celular. Nenhum teste em produção.
