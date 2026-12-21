@@ -1,0 +1,51 @@
+GESTOR PRO IA 2027 — V1.72 | ESTABILIZAÇÃO OPERACIONAL
+Base: V1.71. Meta: continuar usando o mesmo app, sem o módulo de emissão fiscal.
+
+O QUE ESTÁ DISPONÍVEL
+• Orçamentos, OS, clientes, cobranças, financeiro, fluxo de caixa e relatórios.
+• IA, agenda, lembretes, permissões, histórico de atividades e backup existentes.
+• Nota de serviço/recibo NÃO FISCAL da OS, inclusive via cobrança individual,
+  com PDF A4, compartilhamento e prévia. Não substitui NFS-e.
+• Layout responsivo, cabeçalho recuperado, fontes de entrada para celular,
+  zoom nativo (sem botões extras), contraste dos documentos e integridade
+  de vínculos no fechamento financeiro, conforme já implementado na V1.71.
+
+O QUE FOI SEPARADO
+Central Fiscal: comandos de emissão/consulta, certificado e laboratório,
+rascunhos, arquivos de XML, fichas de conferência, impostos, retiradas, reservas
+e relatórios exclusivos desse módulo. Removidos do código entregue, não só
+escondidos. Não há chamadas aos RPCs fiscais nem ao conector local nesta versão.
+As contas/lançamentos já existentes no Financeiro não são apagados.
+Cadastro, banco, documentos fiscais arquivados e histórico do laboratório
+não foram alterados. Não limpe dados Android/Termux, navegador ou Supabase.
+O aplicativo experimental V1.71 e conector 0.8 ficam preservados em separado.
+Não use o piloto para emissão real antes da revisão e validação técnica.
+
+INSTALAÇÃO (após sua aprovação)
+1. Confirme que não há alterações pendentes de sincronização; faça backup pelos
+   recursos existentes antes da atualização.
+2. No MESMO repositório GitHub, mesmo diretório e endereço, substitua apenas
+   index.html, sw.js, manifest.webmanifest, icon-192.png, icon-512.png,
+   ia-voz-192.png. Não crie novo Supabase e não aplique migrações SQL.
+3. Feche e reabra a PWA com internet e confira V1.72. Se ainda estiver na
+   versão antiga, aguarde a atualização do cache e reabra (não limpe dados).
+4. Antes de liberar à equipe, teste leitura de orçamento/OS atuais, navegação,
+   prévia PDF e financeiro sem criar lançamentos reais de teste. Confira
+   Android e iPhone. Execute testes de escrita com dados fictícios em
+   ambiente separado, não na conta de produção.
+
+VALIDAÇÕES DESTA ENTREGA
+• 76 blocos JavaScript e service worker: sintaxe verificada.
+• Testes automatizados: núcleo, valores, conversão e baixa parcial/integral,
+  rollback simulado, integridade, lembretes, IA gerencial, teclado/zoom,
+  PWA/cache, isolamento fiscal, permissões de recibo.
+• Gerador original de PDF executado com dados fictícios: 1 página e 6 páginas
+  A4, abertas por leitor PDF. A geração não alterou os registros.
+• Núcleo e recursos de instalação preservados em comparação com V1.71,
+  com exceção de rótulos da versão, remoção fiscal e extração do recibo.
+Limitações: testes automatizados usam dados fictícios e simulam sessão ou
+persistência quando necessário. Navegador executável não disponível no ambiente
+para teste visual desta revisão. Não testamos Supabase real, Android/iPhone
+físicos, compartilhamento WhatsApp, áudio/microfone ou notificações reais.
+Esta é uma candidata à versão estável, ainda precisa de aceite em aparelho.
+Não houve publicação, acesso aos registros de produção ou emissão de notas.
