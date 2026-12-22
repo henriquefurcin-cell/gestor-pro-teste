@@ -1,0 +1,24 @@
+GESTOR PRO IA 2027 — V1.75.1 — CORREÇÃO DO CONTROLE DE CAIXA
+
+Atualização pontual da V1.75. Não há nova migração de banco, nem alteração de dados.
+Substitua index.html e sw.js no GitHub, preservando os demais arquivos publicados.
+Aguarde a publicação; feche e reabra o aplicativo até aparecer V1.75.1.
+
+O formulário abre para conferência com acesso de leitura e valores visíveis.
+Ao confirmar, aguarda a sincronização por até 18 segundos, consulta a autorização
+do proprietário no servidor, verifica alterações pendentes e confere o financeiro.
+Se algum requisito falhar, informa o motivo e não registra a movimentação.
+A comparação das linhas financeiras não depende da ordem retornada pelo servidor.
+Não repita um lançamento cuja sincronização esteja pendente.
+
+TESTE INICIAL SEM GRAVAR:
+Financeiro > Controle de caixa > Conferir / regularizar saldo.
+Confira o saldo registrado no aparelho, preencha o saldo real apurado e o motivo,
+toque em Conferir movimentação. NÃO confirme até verificar a diferença.
+Apenas a conta proprietária pode efetivar uma operação de caixa, com a nuvem conferida.
+
+Validação: 84 scripts e service worker verificados; testes automatizados isolados
+de controle de caixa, autorização, sincronização (API simulada) e regressões anteriores
+passaram. Ainda não validado em Android ou Supabase real. Nenhum dado foi alterado.
+Como na V1.75, não existe transação global que bloqueie simultaneamente outros celulares:
+interrompa edições em outros aparelhos antes da confirmação.
