@@ -1,0 +1,58 @@
+GESTOR PRO IA 2027 — V1.73 | ORGANIZAÇÃO OPERACIONAL
+Base preservada: V1.72. O módulo fiscal experimental continua separado.
+
+NOVIDADES
+• OS: cartões mais compactos, no padrão dos orçamentos; detalhes financeiros
+  recolhidos inicialmente, editar/lançar gasto/concluir ou reabrir em destaque.
+  PDF, compartilhamento, recibo não fiscal e demais operações continuam em Mais.
+  Ajuste de contraste do botão de recibo.
+• Painel de serviços: indicadores separados em prazos/andamento e custos/
+  pendências; filtro Dados a conferir mostra os detalhes das pendências.
+• Cobranças: botão menor com símbolo do WhatsApp e texto Cobrar; revisão,
+  histórico, seleção das cobranças e confirmação manual de envio preservados.
+• Financeiro: resumo de caixa e compromissos antes de ferramentas agrupadas.
+  Cálculos e operações originais preservados.
+• IA de gasto: localiza por número da OS, nome do serviço e cliente, ou registro
+  mais recente da empresa (identificador de criação, quando confiável).
+  Se houver ambiguidade ou referência não localizada, exige seleção manual.
+  Por exemplo:
+    Lança 100 reais de gasto de combustível na última OS que eu registrei.
+    Lança 100 reais de combustível no serviço de solda da roda do João Paulo.
+    Lance 100 reais de combustível na OS 014-2026.
+  Exemplos simples: extração local de valor/categoria. Outros comandos usam
+  o preparador de despesas da IA já existente, com revisão humana obrigatória.
+  A busca da OS acontece no aparelho; não usa IDs inventados pela IA.
+  O registro mais recente não identifica o funcionário que criou a OS.
+  Confira cliente, título, número, categoria, data, situação e custo previsto/
+  adicional. A aplicação nunca grava o gasto antes de Confirmar e salvar gasto.
+  Alerta sobre gasto semelhante e bloqueia o mesmo ID de rascunho já registrado.
+  O mecanismo existente de custos reais/provisões e sincronização foi mantido.
+
+INSTALAÇÃO
+1. Antes de atualizar, confira sincronização e faça backup pelos recursos do app.
+2. Na raiz do MESMO repositório GitHub, substitua os seis arquivos de instalação:
+   index.html, sw.js, manifest.webmanifest, icon-192.png, icon-512.png,
+   ia-voz-192.png. Na prática apenas index.html e sw.js foram modificados.
+   Este LEIA-ME não precisa ser enviado. Não altere Supabase nem aplique SQL.
+3. Feche/reabra o aplicativo conectado à internet, confirme V1.73 no cabeçalho.
+   Se a versão não mudar imediatamente, aguarde atualização de cache e reabra.
+   Não limpe dados do navegador nem remova banco de dados.
+4. Antes de liberar à equipe, confira tela inicial, orçamentos, OS, painel de
+   serviços, cobranças, financeiro, privacidade, PDF e permissões; Android e
+   iPhone; tema claro e escuro. Compare os saldos e registros com a V1.72.
+5. Faça testes de escrita somente com dados fictícios em uma conta/ambiente
+   separado. Para testar a IA com dados reais sem registrar, avance até revisão
+   e confira a OS e valor sugeridos; saia sem confirmar. Use um gasto real
+   somente quando efetivamente quiser registrá-lo.
+6. Se houver problema, preserve os dados e volte ao index.html/sw.js da V1.72
+   (não restaure um backup antigo sobre lançamentos novos).
+
+VALIDAÇÃO
+9 suítes automatizadas: núcleo, integridade, fluxo operacional, lembretes/
+IA gerencial, adaptação móvel, recibo PDF, PWA/cache, isolamento fiscal e
+novo vínculo de despesas. 76 blocos JS + service worker: sintaxe verificada.
+Testes usam fixtures fictícias; simulação de sessão/persistência e DOM
+quando necessário. Não houve teste visual em navegador real nem teste físico
+de Android/iPhone, microfone, WhatsApp ou sincronização Supabase nesta entrega.
+Nenhuma publicação, nota fiscal, consulta fiscal, migração SQL ou alteração
+dos registros reais foi feita. Esta versão precisa de aceite em aparelho.

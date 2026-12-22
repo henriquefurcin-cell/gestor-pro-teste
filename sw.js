@@ -1,4 +1,4 @@
-const CACHE = 'gestor-pro-shell-v172-stable-1';
+const CACHE = 'gestor-pro-shell-v173-stable-1';
 const ASSETS = ['./icon-192.png','./icon-512.png','./manifest.webmanifest','./ia-voz-192.png'];
 // Only static public app assets are cached. Never cache API, private records or recovery URLs.
 const SHELL = new URL('./index.html',self.registration.scope).href;
