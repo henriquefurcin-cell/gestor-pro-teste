@@ -1,0 +1,81 @@
+GESTOR PRO IA 2027 — V1.74 | SEGURANÇA E DOCUMENTOS
+Base: V1.73. Candidata à atualização estável; fiscal experimental separado.
+
+ALTERAÇÕES CONFIRMADAS
+1. Financeiro: excluir pelo financeiro não encaminha mais à exclusão da OS.
+   Cobranças/recebimentos vinculados, parcelas, provisões e vínculos duvidosos
+   são protegidos. Gasto real vinculado e identificável pode ser corrigido
+   mediante confirmação do impacto; apenas o lançamento é removido, não a OS.
+   Excluir explicitamente uma OS continua uma operação separada e destrutiva.
+2. Gerenciar dados > Financeiro avulso > Conferir registros: período pela data
+   de baixa (ou data do lançamento quando não houver baixa). Só considera
+   avulsos quitados, sem vínculo/parcelas/provisões/indícios documentais.
+   Mantém contas a pagar, cobranças em aberto, OS, orçamentos, compras,
+   clientes e fornecedores. Até 25 registros por conferência; use períodos
+   menores se necessário. Desmarque os registros que deseja preservar.
+   A prévia consulta a nuvem e exige compatibilidade com a cópia sincronizada.
+   Baixe e guarde o JSON de todos os registros operacionais consultados,
+   confirme que outras pessoas não estão editando a empresa, confirme EXCLUIR
+   e sua senha. Não há restauração automática desse JSON.
+   A exclusão usa apenas IDs e versões selecionados do Financeiro.
+   Não repita automaticamente se houver resposta incerta; reabra e confira.
+   Movimentações completas e Dados operacionais e cadastros mantêm sua
+   finalidade original e APAGAM OS; não use para limpar apenas o financeiro.
+3. Cobranças: nome do cliente sem repetição dentro do agrupamento; valor
+   não repetido quando há uma única cobrança; Cobrar individual removido
+   somente quando há ação equivalente no grupo. Preserve revisão/WhatsApp,
+   baixas e histórico. E-mail abre rascunho, sem envio automático.
+4. Orçamentos: se há orçamento vinculado, permite localizá-lo. OS que pode
+   ser atualizada com segurança mantém o fluxo anterior. Para OS com
+   movimentações ou concluída sem orçamento, cria orçamento de referência.
+   Não gera outra OS, cobrança ou receita, nem permite conversão. Vínculo
+   inconsistente/duplicado exige conferência.
+5. Cobrança > Preparar NFS-e: ficha revisável com prestador/tomador,
+   descrição real da OS, valor integral (não saldo), competência, pedido
+   de compra, município, código informado pelo contador e complementos.
+   Copiar ou baixar ficha de conferência / abrir portal. Sem cálculo fiscal,
+   assinatura, transmissão, emissão automática ou validade fiscal.
+6. Notas fiscais: em OS > Mais ou na cobrança vinculada e identificada,
+   anexe PDFs oficiais já emitidos (até 8 MB cada; máximo 12 por OS).
+   Visualizar, baixar, compartilhar e preparar e-mail. Arquivos guardados
+   por conta/empresa/OS no IndexedDB deste navegador (somente este aparelho).
+   Não sincronizam, não integram os backups financeiros e podem sumir se
+   dados do navegador forem apagados. Mantenha os PDFs originais. A nota
+   anexada não cria movimentação financeira. Se o cliente/número da OS mudar,
+   confira novamente o vínculo. Não há consulta ou validação pelo portal.
+7. E-mail: rascunho editável com contato cadastrado para cobranças, OS,
+   orçamentos, recibos não fiscais e PDFs fiscais anexados. O aplicativo
+   de e-mail é responsável pelo envio; baixe e anexe o PDF manualmente
+   quando necessário. Nenhuma senha de e-mail ou A1 é armazenada.
+
+INSTALAÇÃO
+1. Confirme sincronização completa da V1.73 e faça backup pelos recursos
+   existentes antes de atualizar. Não limpe o navegador.
+2. Mesmo repositório GitHub e mesmo endereço. Substitua index.html e sw.js.
+   Os demais quatro arquivos de instalação são incluídos e idênticos.
+   Não precisa subir este LEIA-ME. Não aplique SQL nem crie outro Supabase.
+3. Feche e reabra o aplicativo conectado à internet e confira V1.74.
+   Aguarde o cache atualizar; não apague dados do navegador. Atualize a
+   equipe antes de testar alterações compartilhadas; mantenha outros
+   aparelhos sem edições durante testes de limpeza.
+4. Confira OS e saldos anteriores, cartões de cobrança, opção Mais,
+   visualização/compartilhamento de PDFs, tema claro/escuro.
+5. Teste a preparação NFS-e sem emitir e anexe um PDF fictício em ambiente
+   separado. Teste e-mail até a revisão, sem enviar a clientes reais.
+6. Em Gerenciar dados, teste a PRÉVIA do Financeiro avulso por período.
+   Não confirme exclusão de dados reais como teste. Teste exclusões de fato
+   somente em empresa/ambiente fictício separado. Restauração é assistida.
+7. Se precisar voltar à V1.73, preserve os registros novos e arquivos; não
+   restaure um backup antigo sobre alterações novas.
+
+VALIDAÇÃO
+13 suítes automatizadas: 9 de regressão + 4 de segurança, limpeza por data,
+orçamento referência e PDF local. 80 blocos JS + service worker: sintaxe OK.
+Usam dados fictícios e simulam API, persistência e DOM quando necessário.
+PDF original gerado e lido; teste de importação preserva os bytes.
+Não foi possível testar navegador real, Android/iPhone, IndexedDB real,
+cliente de e-mail, WhatsApp, portal, nem RLS/API Supabase de produção.
+A limpeza seletiva não é uma transação de servidor com bloqueio global;
+por isso, a edição concorrente deve ser interrompida e o resultado
+conferido. Nenhuma limpeza, publicação, emissão ou migração foi executada
+nos registros reais. Fiscal experimental permanece separado.
