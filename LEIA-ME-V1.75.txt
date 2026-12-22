@@ -1,0 +1,57 @@
+GESTOR PRO IA 2027 — V1.75 (candidata de testes)
+Base: V1.74 Segurança e Documentos. Não há emissão fiscal automática nesta versão.
+
+ATUALIZAÇÃO
+1. Faça backup antes da troca. Preserve index.html e sw.js da V1.74.
+2. Extraia o ZIP. Substitua index.html e sw.js no repositório de sempre. Não exclua o banco.
+   Os ícones e manifest também estão incluídos, porém não foram modificados.
+3. Aguarde o GitHub Pages publicar. Reabra o app, confira V1.75 e sincronizado.
+4. Atualize TODOS os aparelhos da equipe antes de usar o novo caixa. Uma versão antiga pode
+   mostrar as novas movimentações como receitas/despesas comuns e não possuir os novos bloqueios.
+5. O arquivo HABILITAR-CONTATOS-FORNECEDORES-V1.75.sql é opcional e NÃO vai para a pasta pública
+   do GitHub. Só precisa ser executado uma vez no SQL Editor do projeto Supabase existente
+   se quiser gravar nome fantasia, endereço, telefone, WhatsApp e e-mail. É aditivo: uma coluna
+   JSONB, sem alteração das políticas existentes ou dos dados anteriores. Nada foi executado
+   no seu banco. Se não executar, cadastro, consulta de CNPJ numérico, nome e CNPJ funcionam
+   conforme as permissões/API existentes, e o app avisa que os contatos extras não são persistidos.
+   Não foi validado o schema real nem a consulta externa neste ambiente.
+
+TESTE GUIADO — não utilize a exclusão financeira para acertar saldo.
+A. Abra Financeiro, libere o olho de privacidade. Confira o saldo e as quantidades/valores de OS.
+B. Abra Controle de caixa e Conferir saldo. Informe saldo real, motivo, conferência. Observe apenas
+   a prévia inicialmente, sem confirmar; a diferença deve ser saldo real menos saldo registrado.
+   Retirada e aporte são usados somente quando existe a movimentação de dinheiro correspondente.
+   Apenas proprietário, online, com sincronização íntegra. Não edite em outro aparelho durante a
+   confirmação. O registro é incluído no histórico sem alterar OS, orçamentos, cobranças ou
+   despesas antigas. Uma retirada pode deixar o caixa negativo se o saldo registrado for menor.
+   A variação afeta caixa e saldo projetado, não os custos da OS; resultado operacional de caixa
+   não representa lucro contábil. As classificações são gerenciais, sujeitas ao contador.
+C. Confirme apenas uma movimentação REAL, após revisar impacto. Aguarde "Sincronizado".
+   Se precisar corrigir, use "Estornar / corrigir" no histórico; uma nova linha contrária
+   preserva o original. Não repita operação com resposta incerta. O saldo é conferido
+   com o servidor antes do lançamento, mas não há transação global bloqueando outros celulares.
+D. Fornecedores: lista, novo fornecedor, consulta pelo CNPJ (somente numérico) e revisão.
+   Somente o CNPJ informado é enviado ao serviço público de consulta utilizado pelo app.
+   Se indisponível, preencha manualmente. Confira duplicidade e os contatos quando habilitados.
+   O histórico de compras detalhadas continua como antes. Compras rápidas são registros
+   financeiros; o total por fornecedor inclui lançamentos identificados por ID ou nome/alias único.
+E. Compra rápida: selecione fornecedor, valor, categoria, pago ou a pagar, datas e eventual OS.
+   Um único lançamento financeiro, sem duplicar o histórico de itens de compras. Se a OS
+   estiver vinculada, o gasto é adicional e não altera provisões existentes ou valor contratado.
+   A baixa de compras a pagar segue o comando original. Compra não paga não diminui o caixa até a baixa.
+F. Central IA e microfone: "Retire 500 reais do caixa para uso pessoal"; "Lance meu pró-labore
+   de 2 mil reais"; "Coloque 300 reais de dinheiro próprio no caixa"; "Ajuste o saldo para R$ 3.000,00";
+   "Comprei R$ 500 de consumíveis na Máximus Gases, para pagar em 30 dias".
+   São comandos locais dirigidos a formulários de revisão, sem novo endpoint de IA. Expressões
+   fora do padrão podem exigir preenchimento manual. Não salvam nada sem confirmação.
+G. Confira relatórios, desempenho, projeção, histórico, sincronização e visual nos temas claro/escuro.
+   Operações de caixa estão identificadas nos relatórios; totais de entradas/saídas do caixa as
+   incluem, e desempenho operacional e consultas específicas de receitas/despesas as separam.
+
+VERIFICAÇÃO
+- Sintaxe dos 84 scripts e service worker.
+- Testes automatizados isolados (centavos, previsão, histórico, proteção, comando, fornecedor,
+  prévia/API de sincronização simulada, regressões de orçamento, OS, cobranças, documentos/PDF).
+- Não foi testado no seu Android, em navegador real, serviço de CNPJ ao vivo ou Supabase real.
+- Nada foi publicado, excluído, migrado ou lançado no banco durante a preparação.
+- Use inicialmente como candidata de teste e mantenha backup e V1.74 à mão.
