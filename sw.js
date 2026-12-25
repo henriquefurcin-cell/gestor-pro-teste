@@ -1,4 +1,4 @@
-const CACHE = 'gestor-pro-shell-v176-stable-1';
+const CACHE = 'gestor-pro-shell-v200-oficial-1:'+self.registration.scope;
 const ASSETS = ['./icon-192.png','./icon-512.png','./manifest.webmanifest','./ia-voz-192.png'];
 // Only static public app assets are cached. Never cache API, private records or recovery URLs.
 const SHELL = new URL('./index.html',self.registration.scope).href;
@@ -10,7 +10,7 @@ self.addEventListener('install',event=>{event.waitUntil((async()=>{
  await Promise.allSettled(ASSETS.map(async p=>{const url=new URL(p,self.registration.scope).href;const r=await fetch(url,{cache:'reload',credentials:'omit'});if(r.ok)await c.put(url,r);}));
  await self.skipWaiting();
 })())});
-self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('gestor-pro-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>((k.startsWith('gestor-pro-shell-v200-')&&k.endsWith(self.registration.scope)&&k!==CACHE)||(k==='gestor-pro-shell-v176-stable-1'&&self.registration.scope==='https://henriquefurcin-cell.github.io/gestor-pro-teste/'))).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',event=>{
   const request=event.request;
   if(request.method!=='GET'||new URL(request.url).origin!==self.location.origin)return;
@@ -22,7 +22,7 @@ self.addEventListener('fetch',event=>{
     return;
   }
   if(ASSETS.some(p=>new URL(p,self.registration.scope).href===request.url)){
-    event.respondWith(caches.match(request).then(cached=>cached||fetch(request)));
+    event.respondWith(caches.open(CACHE).then(c=>c.match(request)).then(cached=>cached||fetch(request)));
   }
 });
 function gpDate(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(k=>p.find(x=>x.type===k).value).join('-')}
